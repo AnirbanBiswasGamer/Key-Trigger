@@ -1,8 +1,23 @@
 # Key Trigger Technical Wiki & Architecture Reference (`v2.0.0`)
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AnirbanBiswasGamer/Key-Trigger/main/docs/rust-banner.png" alt="Key Trigger v2.0.0 — Now rewritten in Rust" width="100%" />
+</p>
+
 Key Trigger is a high-performance Windows input virtualization app rewritten in **native Rust** (`eframe`/`egui` + `vigem-client` + `windows-sys`). It translates discrete binary keyboard events into continuous analog Xbox 360 controller states at 1000 Hz with sub-millisecond latency, 0% idle CPU, and **no .NET runtime requirement**.
 
 > The original C# (.NET 8 WPF) v1.1.0 codebase is preserved under `deprecated/` for reference.
+
+## Performance Comparison: Rust v2.0.0 vs. C# v1.1.0
+
+| Metric | C# v1.1.0 (.NET 8 WPF) | Rust v2.0.0 (Native `egui`) |
+| :--- | :--- | :--- |
+| **Memory (UI Open)** | ~202–205 MB working set | **~103 MB** working set (~50% less; mostly GPU OpenGL driver) |
+| **Minimized / Tray RAM** | ~190–192 MB | **Working-set trimmed** 400 ms after hide/minimize (`SetProcessWorkingSetSize`) |
+| **Binary / Runtime** | ~1.05 MB framework-dependent (requires .NET 8 Runtime) | **4.1 MB standalone `.exe`** (no runtime required; only ViGEmBus driver) |
+| **Idle CPU** | ~0.16–0.6% | **0%** (Task Manager) |
+| **GC Pauses** | Needed `SustainedLowLatency` GC mode | **Zero GC** — deterministic native memory on hook & engine threads |
+| **Input Latency** | ~0.2–0.3 ms p50 ramped keys (measured on Windows 11) | **OS-floor** — same isolated `WH_KEYBOARD_LL` + 1 ms `timeBeginPeriod(1)` loop without GC jitter |
 
 ---
 

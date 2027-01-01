@@ -10,6 +10,10 @@ A smooth, progressive controller emulator designed specifically for racing and d
 
 **[Website](https://anirbanbiswasgamer.github.io/Key-Trigger/)** · **[Download v2.0.0](https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/latest)** · **[Technical Wiki](https://github.com/AnirbanBiswasGamer/Key-Trigger/wiki)**
 
+<p align="center">
+  <img src="docs/rust-banner.png" alt="Key Trigger v2.0.0 — Now rewritten in Rust" width="100%" />
+</p>
+
 ---
 
 </div>
@@ -69,6 +73,19 @@ In most racing games, pressing a keyboard key is either **0% or 100%**. That cau
 | **Switch Profiles** | `F1` – `F4` | Instant Profile Switch |
 
 > *All controls, sensitivity timings, and buttons can be customized directly in the app.*
+
+---
+
+## Rust v2.0.0 vs. C# v1.1.0
+
+| Metric | C# v1.1.0 (.NET 8 WPF) | Rust v2.0.0 (Native `egui`) |
+| :--- | :--- | :--- |
+| **Memory (UI Open)** | ~202–205 MB | **~103 MB** (~50% less) |
+| **Background / Tray RAM** | ~190–192 MB minimized | **Working-set trimmed** on hide/minimize |
+| **Distribution** | Requires .NET 8 Runtime *(~1.05 MB framework-dependent)* | **4.1 MB standalone `.exe`** *(no runtime needed)* |
+| **Idle CPU** | ~0.16–0.6% | **0%** (Task Manager) |
+| **Garbage Collection** | Required `SustainedLowLatency` GC tuning | **None** (zero GC pauses in hook thread) |
+| **Input Latency** | ~0.2–0.3 ms p50 ramped keys | **OS-floor** (same Win32 hook + 1 ms engine, zero GC jitter) |
 
 ---
 
