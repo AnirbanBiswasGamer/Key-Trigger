@@ -106,6 +106,14 @@ Key Trigger is made possible thanks to the following open-source projects:
 
 ---
 
+## License
+
+Key Trigger is licensed under the **[GNU General Public License v3.0 (GPL-3.0-or-later)](LICENSE)**.
+
+You are free to use, study, fork, and contribute improvements to this project. Any modified or derivative version that is distributed **must** also remain open source under the same GPLv3 license with credit preserved — it may not be copied into closed-source software.
+
+---
+
 ## Disclaimer
 
 This application was vibecoded.

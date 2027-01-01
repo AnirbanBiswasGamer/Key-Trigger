@@ -2,6 +2,7 @@
 name = "key_trigger"
 version = "2.0.0"
 edition = "2021"
+license = "GPL-3.0-or-later"
 description = "Progressive Keyboard-to-Analog Xbox 360 Controller Trigger & Steering Emulator"
 
 [[bin]]
