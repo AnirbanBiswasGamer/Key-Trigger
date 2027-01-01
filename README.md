@@ -1,91 +1,105 @@
 <div align="center">
 
-<img src="Assets/app_icon.png" alt="Key Trigger Logo" width="128" height="128" />
+<img src="Assets/app_icon.png" alt="Key Trigger Logo" width="96" height="96" />
 
 # Key Trigger
 
-### Drive like you have a controller — using just your keyboard!
+### Smooth racing controller — using just your keyboard.
 
-A smooth, progressive controller emulator designed specifically for racing and driving games.
-
-**[Website](https://anirbanbiswasgamer.github.io/Key-Trigger/)** · **[Download v2.0.0](https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/latest)** · **[Technical Wiki](https://github.com/AnirbanBiswasGamer/Key-Trigger/wiki)**
-
-<p align="center">
-  <img src="docs/rust-banner.png" alt="Key Trigger v2.0.0 — Now rewritten in Rust" width="100%" />
+<p>
+  <a href="https://anirbanbiswasgamer.github.io/Key-Trigger/">
+    <img src="https://img.shields.io/badge/Website-Live%20Site-38bdf8?style=for-the-badge&logo=googlechrome&logoColor=041019" alt="Website" />
+  </a>
+  <a href="https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/latest">
+    <img src="https://img.shields.io/badge/Download-v2.0.0-34d399?style=for-the-badge&logo=windows11&logoColor=041019" alt="Download v2.0.0" />
+  </a>
+  <a href="https://github.com/AnirbanBiswasGamer/Key-Trigger/wiki">
+    <img src="https://img.shields.io/badge/Docs-Technical%20Wiki-1f2635?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Technical Wiki" />
+  </a>
 </p>
 
----
+<p>
+  <a href="https://github.com/AnirbanBiswasGamer/Key-Trigger/releases">
+    <img src="https://img.shields.io/badge/version-v2.0.0-34d399?style=flat-square" alt="Version" />
+  </a>
+  <img src="https://img.shields.io/badge/built%20with-Rust-fb923c?style=flat-square&logo=rust&logoColor=white" alt="Built with Rust" />
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4?style=flat-square&logo=windows11&logoColor=white" alt="Platform" />
+  <img src="https://img.shields.io/badge/binary-4.1%20MB%20standalone-38bdf8?style=flat-square" alt="Binary Size" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-a6b1c2?style=flat-square" alt="License GPL-3.0" />
+  </a>
+</p>
+
+<br />
+
+<img src="docs/social-preview.png" alt="Key Trigger v2.0.0 — Smooth racing controller, free & open source" width="100%" />
 
 </div>
 
-## What is Key Trigger?
+<br />
 
-In most racing games, pressing a keyboard key is either **0% or 100%**. That causes wheelspin off the start line, locked brakes into corners, and jerky steering that makes you spin out.
+<img src="docs/rust-banner.png" alt="Key Trigger v2.0.0 — Now rewritten in Rust" width="100%" />
 
-**Key Trigger fixes this.** It smoothly ramps up your keyboard inputs like pulling a real controller trigger or gently steering an analog thumbstick.
+<br />
 
----
+## Why Key Trigger?
 
-## Features
+In most racing games, pressing a keyboard key is either **0% or 100%** — causing wheelspin off the line, locked brakes into corners, and jerky steering.
 
-- **Smooth Acceleration**: Gently build throttle for clean launches without instant wheelspin.
-- **Progressive Braking**: Brake smoothly into turns without locking your wheels.
-- **Natural Steering**: Steer into turns smoothly and let the wheel center naturally without sudden snaps.
-- **Custom Response Curves**: Choose how your car responds — smooth, aggressive, linear, or custom.
-- **Profiles for Every Car**: Save different setups for track racing, drifting, rain, or trucks, and switch between them instantly with hotkeys (`F1`–`F4`).
-- **Full Controller Remapping**: Bind all controller buttons (handbrake, camera, gears, pause) to your favorite keyboard keys.
-- **Auto-Detection**: Automatically activates when your game starts and sleeps when you close it.
-- **One-Key Toggle**: Turn emulation on or off anytime with a single key (`F8`).
+**Key Trigger** turns your existing keyboard keys into smooth, progressive **Xbox 360 analog** throttle, brake, and steering — with **near-zero latency**, **0% idle CPU**, and **no .NET runtime required**.
 
 ---
 
-## Quick Start Guide
+## Highlights
 
-1. **Install ViGEmBus Driver**:
-   - Key Trigger uses the standard free **ViGEmBus driver** to create the virtual controller.
-   - If not installed yet, the app gives you a direct one-click install button right on the Home screen.
-
-2. **Launch Key Trigger**:
-   - Open `KeyTrigger.exe`.
-   - Select your preferred profile (e.g. *Sport / Track*, *Balanced*, or *Rain*).
-
-3. **Play**:
-   - Press **`F8`** (or click **ACTIVATE**) to turn on Key Trigger.
-   - Jump into your favorite racing game and enjoy smooth driving!
-
----
-
-## Default Controls
-
-| Action | Keyboard Key | Virtual Controller |
-| :--- | :---: | :--- |
-| **Throttle / Accelerate** | `W` | Right Trigger (RT) |
-| **Brake / Reverse** | `S` | Left Trigger (LT) |
-| **Steer Left** | `A` | Left Stick Left |
-| **Steer Right** | `D` | Left Stick Right |
-| **Handbrake** | `Spacebar` | A Button |
-| **Shift Down** | `Q` | Left Bumper (LB) |
-| **Shift Up** | `E` | Right Bumper (RB) |
-| **Change Camera** | `C` | Y Button |
-| **Look Back** | `B` | B Button |
-| **Pause / Menu** | `Escape` | Start Button |
-| **Master Toggle** | `F8` | Emulator On / Off |
-| **Switch Profiles** | `F1` – `F4` | Instant Profile Switch |
-
-> *All controls, sensitivity timings, and buttons can be customized directly in the app.*
+| | Feature | What it does |
+| :---: | :--- | :--- |
+| ⚡ | **Smooth Throttle & Brake** | Independent attack/release ramp times and min/max output limits |
+| 🎯 | **Natural Analog Steering** | Smooth turn-in and clean auto-centering without keyboard snaps |
+| 📈 | **7 Response Curves** | Linear, SmoothStep, SmootherStep, Exponential, Progressive, Aggressive & draggable Custom Bézier |
+| 🗂️ | **Instant Profiles** | Switch track, street, rain, or truck setups with `F1`–`F4` |
+| 🎮 | **Full Xbox 360 Remap** | Rebind face buttons, bumpers, D-Pad, menu, and stick directions |
+| 🧠 | **Auto-Detect & Tray** | Activates automatically on game launch and trims RAM in the system tray |
 
 ---
 
 ## Rust v2.0.0 vs. C# v1.1.0
 
 | Metric | C# v1.1.0 (.NET 8 WPF) | Rust v2.0.0 (Native `egui`) |
-| :--- | :--- | :--- |
-| **Memory (UI Open)** | ~202–205 MB | **~103 MB** (~50% less) |
+| :--- | :---: | :---: |
+| **Memory (UI Open)** | ~202–205 MB | **~103 MB** *(~50% less)* |
 | **Background / Tray RAM** | ~190–192 MB minimized | **Working-set trimmed** on hide/minimize |
-| **Distribution** | Requires .NET 8 Runtime *(~1.05 MB framework-dependent)* | **4.1 MB standalone `.exe`** *(no runtime needed)* |
-| **Idle CPU** | ~0.16–0.6% | **0%** (Task Manager) |
-| **Garbage Collection** | Required `SustainedLowLatency` GC tuning | **None** (zero GC pauses in hook thread) |
-| **Input Latency** | ~0.2–0.3 ms p50 ramped keys | **OS-floor** (same Win32 hook + 1 ms engine, zero GC jitter) |
+| **Distribution** | Requires .NET 8 Runtime *(~1.05 MB)* | **4.1 MB standalone `.exe`** *(no runtime)* |
+| **Idle CPU** | ~0.16–0.6% | **0%** |
+| **Garbage Collection** | `SustainedLowLatency` GC tuning | **None** *(zero GC pauses)* |
+| **Input Latency** | ~0.2–0.3 ms p50 ramped keys | **OS-floor** *(no GC jitter)* |
+
+---
+
+## Quick Start
+
+1. **Install ViGEmBus Driver** — Download the free driver from [ViGEmBus releases](https://github.com/nefarius/ViGEmBus/releases/latest) *(or click **Install Driver** inside the app)*.
+2. **Run Key Trigger** — Download and launch [`KeyTrigger-v2.0.0.exe`](https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/download/v2.0.0/KeyTrigger-v2.0.0.exe).
+3. **Press `F8` & Drive** — Toggle emulation on anytime. *(In GRID / Codemasters games, set **Options > Controls** to the **Xbox 360 Controller** preset.)*
+
+---
+
+## Default Controls
+
+| Action | Key | Virtual Controller |
+| :--- | :---: | :--- |
+| **Throttle / Accelerate** | `W` | Right Trigger (RT) |
+| **Brake / Reverse** | `S` | Left Trigger (LT) |
+| **Steer Left / Right** | `A` / `D` | Left Stick X |
+| **Handbrake** | `Spacebar` | A Button |
+| **Shift Down / Up** | `Q` / `E` | LB / RB |
+| **Change Camera** | `C` | Y Button |
+| **Look Back** | `B` | B Button |
+| **Pause / Menu** | `Escape` | Start Button |
+| **Master Toggle** | `F8` | Engine On / Off |
+| **Switch Profiles** | `F1`–`F4` | Instant Profile Switch |
+
+> *Every key, curve, ramp time, and output limit is customizable in the app.*
 
 ---
 
@@ -101,13 +115,8 @@ cargo test
 cargo build --release
 ```
 
-> The legacy C# (.NET 8 WPF) v1.1.0 source is archived under [`deprecated/`](deprecated/).
-
----
-
-## Technical Documentation
-
-For in-depth architecture diagrams, 1000 Hz engine mechanics, response curve formulas, Win32 hook filtering, and developer guides, visit our [Technical Wiki](https://github.com/AnirbanBiswasGamer/Key-Trigger/wiki) or read the local copy in [docs/WIKI.md](docs/WIKI.md).
+> The legacy C# (.NET 8 WPF) v1.1.0 source is archived under [`deprecated/`](deprecated/).  
+> For architecture diagrams, hook internals, and curve math, read the [Technical Wiki](https://github.com/AnirbanBiswasGamer/Key-Trigger/wiki) or [`docs/WIKI.md`](docs/WIKI.md).
 
 ---
 
