@@ -497,7 +497,7 @@ impl KeyTriggerApp {
                 };
                 self.show_toast(
                     name,
-                    format!("Saved — Throttle: {t}   Brake: {b}   Steer: {st}"),
+                    format!("Saved - Throttle: {t}   Brake: {b}   Steer: {st}"),
                 );
             }
         });

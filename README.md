@@ -4,7 +4,7 @@
 
 # Key Trigger
 
-### Smooth racing controller — using just your keyboard.
+### Smooth racing controller using just your keyboard.
 
 <p>
   <a href="https://anirbanbiswasgamer.github.io/Key-Trigger/">
@@ -32,21 +32,21 @@
 
 <br />
 
-<img src="docs/social-preview.png" alt="Key Trigger v2.0.0 — Smooth racing controller, free & open source" width="100%" />
+<img src="docs/social-preview.png" alt="Key Trigger v2.0.0: Smooth racing controller, free & open source" width="100%" />
 
 </div>
 
 <br />
 
-<img src="docs/rust-banner.png" alt="Key Trigger v2.0.0 — Now rewritten in Rust" width="100%" />
+<img src="docs/rust-banner.png" alt="Key Trigger v2.0.0: Now rewritten in Rust" width="100%" />
 
 <br />
 
 ## Why Key Trigger?
 
-In most racing games, pressing a keyboard key is either **0% or 100%** — causing wheelspin off the line, locked brakes into corners, and jerky steering.
+In most racing games, pressing a keyboard key is either **0% or 100%**, causing wheelspin off the line, locked brakes into corners, and jerky steering.
 
-**Key Trigger** turns your existing keyboard keys into smooth, progressive **Xbox 360 analog** throttle, brake, and steering — with **near-zero latency**, **0% idle CPU**, and **no .NET runtime required**.
+**Key Trigger** turns your existing keyboard keys into smooth, progressive **Xbox 360 analog** throttle, brake, and steering, with **near-zero latency**, **0% idle CPU**, and **no .NET runtime required**.
 
 ---
 
@@ -78,9 +78,9 @@ In most racing games, pressing a keyboard key is either **0% or 100%** — causi
 
 ## Quick Start
 
-1. **Install ViGEmBus Driver** — Download the free driver from [ViGEmBus releases](https://github.com/nefarius/ViGEmBus/releases/latest) *(or click **Install Driver** inside the app)*.
-2. **Run Key Trigger** — Download and launch [`KeyTrigger-v2.0.0.exe`](https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/download/v2.0.0/KeyTrigger-v2.0.0.exe).
-3. **Press `F8` & Drive** — Toggle emulation on anytime. *(In GRID / Codemasters games, set **Options > Controls** to the **Xbox 360 Controller** preset.)*
+1. **Install ViGEmBus Driver:** Download the free driver from [ViGEmBus releases](https://github.com/nefarius/ViGEmBus/releases/latest) *(or click **Install Driver** inside the app)*.
+2. **Run Key Trigger:** Download and launch [`KeyTrigger-v2.0.0.exe`](https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/download/v2.0.0/KeyTrigger-v2.0.0.exe).
+3. **Press `F8` & Drive:** Toggle emulation on anytime. *(In GRID / Codemasters games, set **Options > Controls** to the **Xbox 360 Controller** preset.)*
 
 ---
 
@@ -145,7 +145,7 @@ The archived C# v1.1.0 implementation in [`deprecated/`](deprecated/) also uses 
 
 Key Trigger is licensed under the **[GNU General Public License v3.0 (GPL-3.0-or-later)](LICENSE)**.
 
-You are free to use, study, fork, and contribute improvements to this project. Any modified or derivative version that is distributed **must** also remain open source under the same GPLv3 license with credit preserved — it may not be copied into closed-source software.
+You are free to use, study, fork, and contribute improvements to this project. Any modified or derivative version that is distributed **must** also remain open source under the same GPLv3 license with credit preserved. It may not be copied into closed-source software.
 
 ---
 

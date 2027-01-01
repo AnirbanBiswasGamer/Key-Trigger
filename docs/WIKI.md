@@ -1,7 +1,7 @@
 # Key Trigger Technical Wiki & Architecture Reference (`v2.0.0`)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/AnirbanBiswasGamer/Key-Trigger/main/docs/rust-banner.png" alt="Key Trigger v2.0.0 — Now rewritten in Rust" width="100%" />
+  <img src="https://raw.githubusercontent.com/AnirbanBiswasGamer/Key-Trigger/main/docs/rust-banner.png" alt="Key Trigger v2.0.0: Now rewritten in Rust" width="100%" />
 </p>
 
 Key Trigger is a high-performance Windows input virtualization app rewritten in **native Rust** (`eframe`/`egui` + `vigem-client` + `windows-sys`). It translates discrete binary keyboard events into continuous analog Xbox 360 controller states at 1000 Hz with sub-millisecond latency, 0% idle CPU, and **no .NET runtime requirement**.
@@ -16,8 +16,8 @@ Key Trigger is a high-performance Windows input virtualization app rewritten in 
 | **Minimized / Tray RAM** | ~190–192 MB | **Working-set trimmed** 400 ms after hide/minimize (`SetProcessWorkingSetSize`) |
 | **Binary / Runtime** | ~1.05 MB framework-dependent (requires .NET 8 Runtime) | **4.1 MB standalone `.exe`** (no runtime required; only ViGEmBus driver) |
 | **Idle CPU** | ~0.16–0.6% | **0%** (Task Manager) |
-| **GC Pauses** | Needed `SustainedLowLatency` GC mode | **Zero GC** — deterministic native memory on hook & engine threads |
-| **Input Latency** | ~0.2–0.3 ms p50 ramped keys (measured on Windows 11) | **OS-floor** — same isolated `WH_KEYBOARD_LL` + 1 ms `timeBeginPeriod(1)` loop without GC jitter |
+| **GC Pauses** | Needed `SustainedLowLatency` GC mode | **Zero GC**: deterministic native memory on hook & engine threads |
+| **Input Latency** | ~0.2–0.3 ms p50 ramped keys (measured on Windows 11) | **OS-floor**: same isolated `WH_KEYBOARD_LL` + 1 ms `timeBeginPeriod(1)` loop without GC jitter |
 
 ---
 
@@ -124,7 +124,7 @@ A message-only window listens to Raw Input keyboard events. Because swallowed ke
 - Stale Raw Input events older than the last hook event for the same key are ignored.
 
 ### Key-Up Safety Check
-If the engine asks to swallow a key-up while `GetAsyncKeyState` reports the key down, its key-down must have reached Windows/the game — the key-up is passed through so the game cannot get stuck holding that key.
+If the engine asks to swallow a key-up while `GetAsyncKeyState` reports the key down, its key-down must have reached Windows/the game. The key-up is passed through so the game cannot get stuck holding that key.
 
 ---
 
@@ -166,7 +166,7 @@ Implemented in `src/curves.rs` and evaluated via `curves::evaluate(curve, t, p1x
 ## 5. Virtual Gamepad Output Subsystem (ViGEmBus)
 
 Implemented in `src/gamepad.rs` using `vigem-client`:
-- **Atomic Single-Report Updates:** Every `update()` / `set_button()` writes one complete `XGamepad` report to ViGEmBus — never partial multi-report states.
+- **Atomic Single-Report Updates:** Every `update()` / `set_button()` writes one complete `XGamepad` report to ViGEmBus, never partial multi-report states.
 - **Startup Calibration Nudge:** Sends a 1-unit `thumb_lx` nudge followed by a neutral report so XInput starts at exact zero on all axes.
 - **45 ms Heartbeat:** Resends the report when idle so games do not drop virtual controller state.
 - **Axis Scaling:**
