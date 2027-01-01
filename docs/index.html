@@ -3,130 +3,112 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Key Trigger — Progressive Controller Emulator for Keyboard</title>
-  <meta name="description" content="Drive like you have a controller using just your keyboard. A lightweight, zero-latency Windows Xbox 360 controller emulator for racing games." />
+  <title>Key Trigger — Smooth Racing. Just a Keyboard.</title>
+  <meta name="description" content="Turn keyboard keys into smooth analog throttle, brake, and steering. Lightweight, instant, and free for Windows." />
   <link rel="icon" type="image/png" href="app_icon.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="ambient" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+  </div>
+
   <header class="nav">
     <div class="container nav-inner">
       <a class="brand" href="#">
-        <img src="app_icon.png" alt="Key Trigger icon" class="brand-icon" />
+        <img src="app_icon.png" alt="Key Trigger" class="brand-icon" />
         <span class="brand-text"><strong>KEY</strong> TRIGGER</span>
       </a>
       <nav class="nav-links">
-        <a href="#features">Features</a>
+        <a href="#preview">Preview</a>
         <a href="#curves">Curves</a>
-        <a href="#start">Quick Start</a>
-        <a href="https://github.com/AnirbanBiswasGamer/Key-Trigger/wiki" target="_blank" rel="noopener">Wiki</a>
-        <a class="nav-cta" href="https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/latest" target="_blank" rel="noopener">Download</a>
+        <a href="https://github.com/AnirbanBiswasGamer/Key-Trigger/wiki" target="_blank" rel="noopener">Docs</a>
+        <a class="nav-cta" href="https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/download/v2.0.0/KeyTrigger-v2.0.0.exe">Download</a>
       </nav>
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="version-pill">v2.0.0 · Native Windows Binary</div>
-          <h1>Drive like you have a controller — using just your keyboard.</h1>
-          <p class="lead">
-            Key Trigger turns binary 0% / 100% keyboard presses into smooth, progressive Xbox 360 analog throttle, brake, and steering with near-zero latency and 0% idle CPU.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/download/v2.0.0/KeyTrigger-v2.0.0.exe">
-              Download v2.0.0 (.exe)
-            </a>
-            <a class="btn btn-secondary" href="https://github.com/AnirbanBiswasGamer/Key-Trigger" target="_blank" rel="noopener">
-              View on GitHub
-            </a>
-          </div>
-          <div class="meta-pills">
-            <span>Windows 10 / 11</span>
-            <span>4.1 MB Standalone</span>
-            <span>No .NET Required</span>
-            <span>Open Source</span>
+      <div class="container hero-center">
+        <div class="pill reveal">v2.0.0 · Free &amp; Open Source</div>
+        <h1 class="reveal delay-1">Smooth racing.<br /><span>Just a keyboard.</span></h1>
+        <p class="tagline reveal delay-2">
+          Analog throttle, brake, and steering from your existing keys — no wheel or controller needed.
+        </p>
+        <div class="actions reveal delay-3">
+          <a class="btn btn-primary" href="https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/download/v2.0.0/KeyTrigger-v2.0.0.exe">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+            Download for Windows
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/AnirbanBiswasGamer/Key-Trigger" target="_blank" rel="noopener">
+            GitHub
+          </a>
+        </div>
+        <div class="sub-meta reveal delay-3">Windows 10/11 &nbsp;·&nbsp; 4.1 MB standalone &nbsp;·&nbsp; 0% idle CPU</div>
+
+        <div class="showcase reveal delay-4" id="preview">
+          <div class="showcase-frame">
+            <img src="screenshot-dashboard.jpg" alt="Key Trigger v2.0.0 Dashboard" />
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="hero-card" id="curves">
-          <div class="card-top">
-            <span class="card-title">Interactive Response Curve</span>
-            <span class="badge">XBOX 360</span>
+    <section class="highlights">
+      <div class="container hi-grid">
+        <div class="hi-card reveal">
+          <div class="hi-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           </div>
-          <canvas id="curveCanvas" width="460" height="240" aria-label="Response curve preview"></canvas>
-          <div class="curve-buttons" id="curveButtons">
+          <h3>Zero wheelspin</h3>
+          <p>Smooth progressive throttle and braking off every corner.</p>
+        </div>
+        <div class="hi-card reveal delay-1">
+          <div class="hi-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 12v9"/></svg>
+          </div>
+          <h3>Clean steering</h3>
+          <p>Natural analog turns with instant auto-centering.</p>
+        </div>
+        <div class="hi-card reveal delay-2">
+          <div class="hi-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M7 12h4M9 10v4M15.5 11h.01M17.5 13h.01"/></svg>
+          </div>
+          <h3>Instant profiles</h3>
+          <p>Switch track, rain, and drift setups with F1–F4.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="curve-section" id="curves">
+      <div class="container curve-grid">
+        <div class="curve-copy reveal">
+          <h2>Dial in your feel.</h2>
+          <p>Six presets plus custom Bézier curves for throttle, brake, and steering.</p>
+          <div class="curve-tabs" id="curveButtons">
             <button data-curve="progressive" class="active">Progressive</button>
             <button data-curve="linear">Linear</button>
-            <button data-curve="smoothstep">SmoothStep</button>
-            <button data-curve="smootherstep">SmootherStep</button>
-            <button data-curve="exponential">Exponential</button>
+            <button data-curve="smoothstep">Smooth</button>
+            <button data-curve="smootherstep">Ultra Smooth</button>
+            <button data-curve="exponential">Grip</button>
             <button data-curve="aggressive">Aggressive</button>
           </div>
-          <p class="curve-desc" id="curveDesc">Balanced realistic automotive pedal curve</p>
+        </div>
+        <div class="curve-visual reveal delay-1">
+          <canvas id="curveCanvas" width="520" height="280" aria-label="Animated response curve"></canvas>
         </div>
       </div>
     </section>
 
-    <section class="section" id="features">
-      <div class="container">
-        <div class="section-head">
-          <h2>Built for racing &amp; driving games</h2>
-          <p>Smooth launches, controlled braking, and predictable corner entry — without buying a wheel or controller.</p>
-        </div>
-        <div class="grid">
-          <article class="feature-card">
-            <h3>Smooth Throttle &amp; Brake</h3>
-            <p>Configure independent attack and release ramp times plus min/max limits to eliminate wheelspin and brake lockup.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Natural Analog Steering</h3>
-            <p>Steer into apexes smoothly and let the virtual thumbstick self-center cleanly without jerky keyboard snaps.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Custom Bézier Curves</h3>
-            <p>Pick from 6 presets or drag P1 / P2 handles on the built-in interactive curve editor to sculpt exact pedal feel.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Profiles &amp; Hotkeys</h3>
-            <p>Save setups for track racing, drifting, wet roads, or heavy trucks. Switch instantly with F1–F4 without sticky keys.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Full Controller Remap</h3>
-            <p>Bind face buttons, bumpers, D-Pad, menu buttons, and stick directions to any key with instant toggle-to-cancel capture.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Game Auto-Detect &amp; Tray</h3>
-            <p>Automatically activates when your game launches, pauses when unfocused, and tucks into the system tray while gaming.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-alt" id="start">
-      <div class="container">
-        <div class="section-head">
-          <h2>Quick Start</h2>
-          <p>Up and running in under a minute.</p>
-        </div>
-        <div class="steps">
-          <div class="step-card">
-            <span class="step-num">1</span>
-            <h3>Install ViGEmBus Driver</h3>
-            <p>Key Trigger uses the free, standard ViGEmBus virtual controller driver. Download it from the official <a href="https://github.com/nefarius/ViGEmBus/releases/latest" target="_blank" rel="noopener">ViGEmBus releases page</a> (or click <strong>Install Driver</strong> inside the app).</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">2</span>
-            <h3>Launch KeyTrigger.exe</h3>
-            <p>Run the standalone <a href="https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/download/v2.0.0/KeyTrigger-v2.0.0.exe">KeyTrigger-v2.0.0.exe</a>. Pick a preset like <em>Sport / Track</em> or customize your curves and bindings.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">3</span>
-            <h3>Press F8 &amp; Drive</h3>
-            <p>Press <strong>F8</strong> (or click <strong>DISABLED</strong>) to activate emulation. In GRID / Codemasters games, set <em>Options &gt; Controls</em> to the <strong>Xbox 360 Controller</strong> preset.</p>
-          </div>
-        </div>
+    <section class="cta-banner">
+      <div class="container cta-inner reveal">
+        <h2>Ready to drive smoother?</h2>
+        <p>Requires the free <a href="https://github.com/nefarius/ViGEmBus/releases/latest" target="_blank" rel="noopener">ViGEmBus driver</a>. Press <strong>F8</strong> and play.</p>
+        <a class="btn btn-primary btn-lg" href="https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/download/v2.0.0/KeyTrigger-v2.0.0.exe">
+          Download Key Trigger v2.0.0
+        </a>
       </div>
     </section>
   </main>
@@ -135,7 +117,7 @@
     <div class="container footer-inner">
       <div class="footer-brand">
         <img src="app_icon.png" alt="Key Trigger" class="brand-icon" />
-        <span>Key Trigger · Open Source</span>
+        <span>Key Trigger</span>
       </div>
       <div class="footer-links">
         <a href="https://github.com/AnirbanBiswasGamer/Key-Trigger" target="_blank" rel="noopener">GitHub</a>
@@ -147,44 +129,62 @@
   </footer>
 
   <script>
+    // Scroll-reveal observer
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    // Animated response curve canvas
     const canvas = document.getElementById('curveCanvas');
     const ctx = canvas.getContext('2d');
-    const descEl = document.getElementById('curveDesc');
     const buttons = document.querySelectorAll('#curveButtons button');
 
-    const descriptions = {
-      linear: 'Constant 1:1 acceleration rate',
-      smoothstep: 'S-Curve: Smooth launch and gentle max transition',
-      smootherstep: 'Ultra S-Curve: Extra gentle launch and soft plateau',
-      exponential: 'Soft initial touch for grip, explosive top end',
-      progressive: 'Balanced realistic automotive pedal curve',
-      aggressive: 'Quick initial bite tapering toward full throttle',
+    const curveFn = {
+      linear: (t) => t,
+      smoothstep: (t) => t * t * (3 - 2 * t),
+      smootherstep: (t) => t * t * t * (t * (t * 6 - 15) + 10),
+      exponential: (t) => t * t,
+      progressive: (t) => Math.pow(t, 1.5),
+      aggressive: (t) => Math.sqrt(t),
     };
 
-    function evalCurve(type, t) {
-      if (type === 'linear') return t;
-      if (type === 'smoothstep') return t * t * (3 - 2 * t);
-      if (type === 'smootherstep') return t * t * t * (t * (t * 6 - 15) + 10);
-      if (type === 'exponential') return t * t;
-      if (type === 'progressive') return Math.pow(t, 1.5);
-      if (type === 'aggressive') return Math.sqrt(t);
-      return t;
-    }
+    let current = 'progressive';
+    let target = 'progressive';
+    let blend = 1;
+    let phase = 0;
 
-    function draw(type) {
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.curve === target) return;
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        current = target;
+        target = btn.dataset.curve;
+        blend = 0;
+      });
+    });
+
+    function frame() {
+      blend = Math.min(1, blend + 0.08);
+      const ease = blend * blend * (3 - 2 * blend);
+      phase = (phase + 0.008) % 1;
+
       const w = canvas.width;
       const h = canvas.height;
-      const pad = 22;
+      const pad = 28;
       const pw = w - pad * 2;
       const ph = h - pad * 2;
 
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#1f2635';
-      ctx.beginPath();
-      ctx.roundRect(0, 0, w, h, 10);
-      ctx.fill();
 
-      ctx.strokeStyle = '#2d374b';
+      // Subtle grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
       ctx.lineWidth = 1;
       for (let i = 0; i <= 4; i++) {
         const x = pad + (pw * i) / 4;
@@ -193,31 +193,59 @@
         ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - pad, y); ctx.stroke();
       }
 
+      const sample = (t) => {
+        const a = curveFn[current](t);
+        const b = curveFn[target](t);
+        return a + (b - a) * ease;
+      };
+
+      // Area fill under curve
+      ctx.beginPath();
+      ctx.moveTo(pad, h - pad);
+      for (let i = 0; i <= 80; i++) {
+        const t = i / 80;
+        ctx.lineTo(pad + t * pw, h - pad - sample(t) * ph);
+      }
+      ctx.lineTo(w - pad, h - pad);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, pad, 0, h - pad);
+      grad.addColorStop(0, 'rgba(56, 189, 248, 0.25)');
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Main curve stroke
       ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
       for (let i = 0; i <= 80; i++) {
         const t = i / 80;
-        const y = evalCurve(type, t);
         const px = pad + t * pw;
-        const py = h - pad - y * ph;
+        const py = h - pad - sample(t) * ph;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
       ctx.stroke();
 
-      descEl.textContent = descriptions[type] || '';
+      // Live pulsing dot traveling along the curve
+      const dt = phase;
+      const dy = sample(dt);
+      const dx = pad + dt * pw;
+      const py = h - pad - dy * ph;
+
+      ctx.beginPath();
+      ctx.arc(dx, py, 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(dx, py, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fill();
+
+      requestAnimationFrame(frame);
     }
-
-    buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        buttons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        draw(btn.dataset.curve);
-      });
-    });
-
-    draw('progressive');
+    requestAnimationFrame(frame);
   </script>
 </body>
 </html>
