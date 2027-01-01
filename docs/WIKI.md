@@ -1,21 +1,23 @@
-# Key Trigger Technical Wiki & Architecture Reference
+# Key Trigger Technical Wiki & Architecture Reference (`v2.0.0`)
 
-Key Trigger is a high-performance Windows input virtualization system written in C# (.NET 8 WPF) that translates discrete binary keyboard events into continuous analog Xbox 360 controller states at 1000Hz with sub-millisecond latency and near-zero CPU footprint.
+Key Trigger is a high-performance Windows input virtualization app rewritten in **native Rust** (`eframe`/`egui` + `vigem-client` + `windows-sys`). It translates discrete binary keyboard events into continuous analog Xbox 360 controller states at 1000 Hz with sub-millisecond latency, 0% idle CPU, and **no .NET runtime requirement**.
+
+> The original C# (.NET 8 WPF) v1.1.0 codebase is preserved under `deprecated/` for reference.
 
 ---
 
 ## Table of Contents
 1. [Architecture Overview](#1-architecture-overview)
 2. [Input Pipeline & Low-Level Hook Subsystem](#2-input-pipeline--low-level-hook-subsystem)
-3. [1000Hz Physics & Ramp Evaluation Engine](#3-1000hz-physics--ramp-evaluation-engine)
+3. [1000 Hz Physics & Ramp Evaluation Engine](#3-1000-hz-physics--ramp-evaluation-engine)
 4. [Response Curves & Mathematical Models](#4-response-curves--mathematical-models)
 5. [Virtual Gamepad Output Subsystem (ViGEmBus)](#5-virtual-gamepad-output-subsystem-vigembus)
-6. [Controller Button Remapping & Key Capture Pipeline](#6-controller-button-remapping--key-capture-pipeline)
+6. [Controller Button Remapping & Dual-Route Key Capture](#6-controller-button-remapping--dual-route-key-capture)
 7. [Profile Architecture & Storage Schema](#7-profile-architecture--storage-schema)
 8. [Process Watcher & Auto-Activation](#8-process-watcher--auto-activation)
-9. [Windows 11 Fluent UI & DWM Interop](#9-windows-11-fluent-ui--dwm-interop)
+9. [Native UI, System Tray & RAM Management](#9-native-ui-system-tray--ram-management)
 10. [EGO Engine & Exclusive Device Compatibility (GRID Autosport)](#10-ego-engine--exclusive-device-compatibility-grid-autosport)
-11. [Build, Packaging & Distribution Pipeline](#11-build-packaging--distribution-pipeline)
+11. [Build, Test & Distribution Pipeline](#11-build-test--distribution-pipeline)
 
 ---
 
@@ -30,247 +32,197 @@ Key Trigger is a high-performance Windows input virtualization system written in
                                        v
  +--------------------------------------------------------------------------+
  |              WIN32 ISOLATED HOOK THREAD & RAW INPUT BACKSTOP             |
- |              (GlobalKeyboardHook.cs - Dedicated Message Loop)             |
- |  - Dedicated background thread avoids WPF UI thread message stalls       |
- |  - Periodic re-hooking (50ms on focus shift, 1s heartbeat) maintains      |
+ |                  (src/hook.rs - Dedicated Message Loop)                  |
+ |  - Dedicated thread avoids UI thread stalls / hook timeouts              |
+ |  - Periodic re-hooking (50 ms on focus shift, 1 s heartbeat) keeps       |
  |    front-of-chain priority against aggressive game hooks (Codemasters)   |
- |  - Evaluates Virtual Key Codes (VK_W, VK_S, VK_A, VK_D, Remaps, F1-F4, F8)|
- |  - Swallows mapped keys (returns IntPtr(1)) to prevent double-input      |
- |  - Raw Input sink (RIDEV_INPUTSINK) backstop catches dropped hook events |
+ |  - Evaluates VK codes (W/S/A/D, Remaps, F1-F4, F8)                       |
+ |  - Swallows mapped keys (returns 1) to prevent double-input              |
+ |  - Raw Input sink (RIDEV_INPUTSINK) catches any dropped hook events      |
  +-------------------------------------+------------------------------------+
                                        |
                                        v
  +--------------------------------------------------------------------------+
- |                     1000Hz ENGINE EVALUATION LOOP                        |
- |                         (ThrottleEngine.cs)                              |
- |  - Dedicated HighPriority background thread with timeBeginPeriod(1)      |
- |  - Per-axis Attack / Release time integration (dt evaluation)            |
- |  - Clamping & Deadzone transformation (MinThrottle / MaxThrottle)        |
- |  - Real-time mathematical response curve evaluation                      |
+ |                     1000 Hz ENGINE EVALUATION LOOP                       |
+ |                            (src/engine.rs)                               |
+ |  - Dedicated thread with timeBeginPeriod(1) & power-throttling opt-out   |
+ |  - 1 ms active tick while ramping / 25 ms idle with Condvar instant wake |
+ |  - Per-axis Attack / Release integration (dt via Instant)                |
+ |  - Min / Max clamping & real-time mathematical response curves           |
  +-------------------------------------+------------------------------------+
                                        |
                                        v
  +--------------------------------------------------------------------------+
  |                    OUTPUT SUBSYSTEM (VIRTUAL GAMEPAD)                    |
- |                     (VirtualGamepadOutput.cs)                            |
- |  - Nefarius.ViGEm.Client C# wrapper to ViGEmBus Kernel Driver            |
- |  - Batched report submissions (AutoSubmitReport = false)                 |
- |  - Neutral calibration nudge on startup eliminates stick drift           |
- |  - 50ms heartbeat refresh guarantees driver sync                         |
- |  - Maps 0.0..1.0 float -> Byte (0..255) for Triggers (LT / RT)           |
- |  - Maps -1.0..+1.0 float -> Short (-32768..+32767) for Left Stick X      |
- |  - Dispatches controller button masks (A, B, X, Y, LB, RB, D-Pad, etc.)  |
+ |                           (src/gamepad.rs)                               |
+ |  - vigem-client talks directly to ViGEmBus kernel driver                 |
+ |  - Atomic single XGamepad report per update (no partial jitter)          |
+ |  - Startup neutral nudge eliminates default XInput stick drift           |
+ |  - 45 ms heartbeat refresh guarantees driver sync                        |
+ |  - Maps 0.0..1.0 -> u8 (0..255) for LT / RT                              |
+ |  - Maps -1.0..+1.0 -> i16 (-32768..+32767) for Left Stick X              |
+ |  - Dispatches Xbox 360 buttons, D-Pad, and LS/RS directional axes        |
  +-------------------------------------+------------------------------------+
                                        |
                                        v
  +--------------------------------------------------------------------------+
  |                             RACING GAME                                  |
- |       (GRID Autosport, Forza Horizon/Motorsport, Assetto Corsa, F1)       |
+ |       (GRID Autosport, Forza Horizon/Motorsport, Assetto Corsa, F1)      |
  |              Receives native Xbox 360 controller telemetry               |
  +--------------------------------------------------------------------------+
 ```
+
+### Module Layout (`src/`)
+| File | Responsibility |
+|---|---|
+| `src/main.rs` | Single-instance Win32 mutex, `--diag` flag, embedded icon, `eframe` entrypoint |
+| `src/win32.rs` | Power-throttling opt-out, RAII `TimerResolutionGuard`, `GetAsyncKeyState`, working-set trim |
+| `src/hook.rs` | Isolated `WH_KEYBOARD_LL` thread, dynamic re-hook rotation, Raw Input backstop |
+| `src/engine.rs` | GC-free 1 ms/25 ms `Condvar` engine loop, shared `apply_mapped_key`, hotkey latches, fallback polling |
+| `src/gamepad.rs` | `vigem-client` Xbox 360 output with atomic report submission, center nudge, heartbeat |
+| `src/curves.rs` | 7 response curves + cubic Bézier solver + unit tests |
+| `src/models.rs` | PascalCase `settings.json` schema, atomic save, profile/root mapping migration + unit tests |
+| `src/watcher.rs` | 500 ms `CreateToolhelp32Snapshot` process detector (`_avx`/`_dx12` matching) + unit tests |
+| `src/tray.rs` | Native Win32 `Shell_NotifyIconW` system tray with direct `ShowWindow` / `WM_CLOSE` |
+| `src/ui.rs` | Dark monochrome `egui` UI, vector icons, toggle switches, curve editor, dual-route key capture |
+| `src/utils.rs` | Async `--diag` logger, VK key naming, `egui::Key` to VK mapping |
 
 ---
 
 ## 2. Input Pipeline & Low-Level Hook Subsystem
 
 ### Dedicated Hook Thread Architecture
-Windows calls low-level hooks (`WH_KEYBOARD_LL`) by dispatching messages to the specific thread that installed the hook. In earlier builds, installing the hook on the WPF UI thread made hook callbacks susceptible to UI layout or rendering stalls, triggering Windows' silent `LowLevelHooksTimeout` unhooking.
-
-Key Trigger isolates the hook on a dedicated high-priority thread (`KeyTrigger_KeyboardHook`) with its own Win32 message pump:
-
-```csharp
-private void HookThreadMain()
-{
-    _threadId = NativeMethods.GetCurrentThreadId();
-    NativeMethods.PeekMessage(out _, IntPtr.Zero, 0, 0, NativeMethods.PM_NOREMOVE);
-    Rehook();
-    CreateMessageWindow();
-    
-    while (NativeMethods.GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
-    {
-        NativeMethods.TranslateMessage(ref msg);
-        NativeMethods.DispatchMessage(ref msg);
-    }
-}
-```
+Windows dispatches `WH_KEYBOARD_LL` callbacks to the thread that installed the hook. Key Trigger isolates the hook on a dedicated thread (`KeyTrigger_KeyboardHook`) with its own `GetMessageW` loop so UI work can never stall hook delivery or trigger `LowLevelHooksTimeout`.
 
 ### Dynamic Hook Reinstallation & Aging
-Games using aggressive keyboard monitoring (such as Codemasters EGO Engine) install unhandled hooks upon gaining focus, causing Windows to skip pre-existing hooks in the chain.
-
-Key Trigger overcomes this with active hook rotation:
-- Installs WinEvent foreground tracking (`EVENT_SYSTEM_FOREGROUND`).
-- Rehooks every 50ms for 2 seconds after any foreground window shift, ensuring Key Trigger remains at the head of the hook chain.
-- Maintains superseded hooks in a retired list for at least 3 seconds so in-flight keystrokes already propagating down the chain are never dropped.
-- De-duplicates identical events across hook generations.
+Some games (such as Codemasters EGO Engine titles) install their own low-level hook on focus, causing Windows to skip older hooks in the chain:
+- `SetWinEventHook(EVENT_SYSTEM_FOREGROUND)` detects foreground shifts immediately.
+- Re-hooks every **50 ms for 2 seconds** after any foreground change, and every **1 second** otherwise.
+- Keeps superseded hooks alive for **3 seconds** so in-flight events still reach one of our hooks.
+- Recognizes and de-duplicates identical events across hook generations.
 
 ### Raw Input Backstop (`RIDEV_INPUTSINK`)
-A hidden message window listens to Raw Input keyboard reports. Because swallowed keys never reach Raw Input, any mapped key that appears in the Raw Input sink bypassed the hook (e.g. during a focus transition). The engine immediately applies it, guaranteeing that a physical key release is never missed and triggers/steering never get stuck.
+A message-only window listens to Raw Input keyboard events. Because swallowed keys never reach Raw Input, any mapped key arriving there bypassed the hook (for example during a focus transition) and is applied immediately so a key-up is never lost.
+
+- Generic `VK_SHIFT` / `VK_CONTROL` / `VK_MENU` are mapped to left/right VK codes; fake `E0` shifts around navigation keys are dropped.
+- Non-extended navigation/numpad scan codes follow the last VK reported by the hook.
+- Stale Raw Input events older than the last hook event for the same key are ignored.
+
+### Key-Up Safety Check
+If the engine asks to swallow a key-up while `GetAsyncKeyState` reports the key down, its key-down must have reached Windows/the game — the key-up is passed through so the game cannot get stuck holding that key.
 
 ---
 
-## 3. 1000Hz Physics & Ramp Evaluation Engine
+## 3. 1000 Hz Physics & Ramp Evaluation Engine
 
-### Precision Scheduling with Minimal CPU Overhead
-Standard Windows thread scheduling sleeps for ~15.6ms. Key Trigger activates the Win32 Multimedia timer service via `timeBeginPeriod(1)` to enable genuine 1ms scheduler resolution:
+### Precision Timing & Power-Throttling Opt-Out
+Before calling `timeBeginPeriod(1)`, `win32::opt_out_of_power_throttling()` calls `SetProcessInformation(ProcessPowerThrottling)` with `EXECUTION_SPEED | IGNORE_TIMER_RESOLUTION` cleared, keeping 1 ms timer resolution accurate on Windows 11 even when minimized or behind a game.
 
-```csharp
-[DllImport("winmm.dll", EntryPoint = "timeBeginPeriod")]
-public static extern uint TimeBeginPeriod(uint uMilliseconds);
-```
-
-The engine thread runs at `ThreadPriority.Highest`:
-- **Active / Ramping State**: Loops at 1ms resolution (`ActiveTickMs = 1`), calculating delta time ($\Delta t$) via `Stopwatch.GetTimestamp()` with zero latency.
-- **Idle State**: Automatically sleeps for 25ms (`IdleTickMs = 25`) using an auto-reset wait handle (`_wake`). Pressing any key or changing active profiles signals `_wake.Set()`, awakening the engine immediately with 0ms delay.
+### Adaptive Loop (`src/engine.rs`)
+- **Active / Ramping:** 1 ms ticks (`ACTIVE_TICK`) using `std::time::Instant`.
+- **Idle:** 25 ms ticks (`IDLE_TICK`) waiting on a `Condvar`. Key presses, releases, and activation call `wake()` for immediate response with zero delay.
+- **Idle-Wake Clamping:** After an idle wait, `dt` is clamped to `1 ms` so idle time never counts as ramp time.
+- **No GC Pauses:** Deterministic native memory management eliminates blocking garbage collection stalls.
 
 ### Dynamic Ramp Integration
-For each analog axis (Throttle, Brake, Steering):
-- **Attack Phase (Key Held)**:
-  $$\text{progress} \leftarrow \text{progress} + \frac{\Delta t}{\text{AttackTimeSeconds}}$$
-- **Release Phase (Key Released)**:
-  $$\text{progress} \leftarrow \text{progress} - \frac{\Delta t}{\text{ReleaseTimeSeconds}}$$
-- Progress is bounded strictly within $[0.0, 1.0]$ and transformed through the configured response curve before reaching the output subsystem.
+- **Attack (key held):** `progress = clamp(progress + dt / attack_time_seconds, 0.0, 1.0)`
+- **Release (key up):** `progress = clamp(progress - dt / release_time_seconds, 0.0, 1.0)`
 
 ---
 
 ## 4. Response Curves & Mathematical Models
 
-Key Trigger implements 7 mathematical response curve transformations evaluated via `ResponseCurves.Evaluate(type, t, p1x, p1y, p2x, p2y)`:
+Implemented in `src/curves.rs` and evaluated via `curves::evaluate(curve, t, p1x, p1y, p2x, p2y)`:
 
-| Curve Type | Mathematical Model | Characteristics |
-|---|---|---|
-| **Linear** | $f(t) = t$ | Pure 1:1 proportional response |
-| **SmoothStep** | $f(t) = 3t^2 - 2t^3$ | Cubic Hermite curve with zero 1st derivatives at endpoints |
-| **SmootherStep** | $f(t) = 6t^5 - 15t^4 + 10t^3$ | Perlin quintic polynomial with zero 1st and 2nd derivatives |
-| **Exponential** | $f(t) = \frac{e^{2.5t} - 1}{e^{2.5} - 1}$ | Soft initial bite, ramping aggressively toward max output |
-| **Progressive** | $f(t) = t^2$ | Quadratic curve for controlled traction off the line |
-| **Aggressive** | $f(t) = \sqrt{t}$ | Fast initial bite for rapid corner turn-in |
-| **Custom Bézier** | Parametric Cubic Bézier | Solved via binary search on user-defined control points $(P_1, P_2)$ |
+| Curve | Value | Formula | Description |
+|---|---:|---|---|
+| **Linear** | `0` | $f(t) = t$ | Constant 1:1 rate |
+| **SmoothStep** | `1` | $3t^2 - 2t^3$ | Cubic Hermite S-curve |
+| **SmootherStep** | `2` | $6t^5 - 15t^4 + 10t^3$ | Perlin quintic S-curve |
+| **Exponential** | `3` | $t^2$ | Soft initial bite, strong top end |
+| **Progressive** | `4` | $t^{1.5}$ | Balanced automotive pedal curve |
+| **Aggressive** | `5` | $\sqrt{t}$ | Fast initial bite tapering toward max |
+| **Custom** | `6` | Cubic Bézier $(P_1, P_2)$ | 14-step binary search solving $X(s) = t$ |
+
+`serde` accepts both integer enum values (`0..=6`, matching existing `settings.json` files) and string names.
 
 ---
 
 ## 5. Virtual Gamepad Output Subsystem (ViGEmBus)
 
-Key Trigger communicates with the **Virtual Gamepad Emulation Bus (ViGEmBus)** kernel driver using `Nefarius.ViGEm.Client`.
-
-### Batched Single-Report Output
-By default, the ViGEm client transmits a separate HID report on every `Set*` property modification (`AutoSubmitReport = true`). Updating throttle, brake, and steering would generate 3 partial reports, presenting the game with desynchronized intermediate inputs.
-
-Key Trigger enforces atomic batched submissions:
-```csharp
-_controller.AutoSubmitReport = false;
-_controller.SetSliderValue(Xbox360Slider.RightTrigger, rt);
-_controller.SetSliderValue(Xbox360Slider.LeftTrigger, lt);
-_controller.SetAxisValue(Xbox360Axis.LeftThumbX, steerVal);
-_controller.SubmitReport(); // Transmits one cohesive report
-```
-
-### Neutral Calibration & Stick Centering
-Until an explicit report changes state, XInput reports slight non-zero offsets on uninitialized thumbstick axes (~10% left/right drift). Upon initialization, Key Trigger performs an immediate micro-nudge followed by an explicit neutral submission (`ResetReport()`), calibrating all sticks and triggers precisely to zero.
-
-### 50ms State Heartbeat
-If inputs remain completely static, Key Trigger automatically resends the gamepad state every 50ms. This prevents games from timing out virtual controller inputs during long straights or steady-state cruising.
+Implemented in `src/gamepad.rs` using `vigem-client`:
+- **Atomic Single-Report Updates:** Every `update()` / `set_button()` writes one complete `XGamepad` report to ViGEmBus — never partial multi-report states.
+- **Startup Calibration Nudge:** Sends a 1-unit `thumb_lx` nudge followed by a neutral report so XInput starts at exact zero on all axes.
+- **45 ms Heartbeat:** Resends the report when idle so games do not drop virtual controller state.
+- **Axis Scaling:**
+  - Right Trigger (RT): `round(throttle * 255.0)` (`u8`)
+  - Left Trigger (LT): `round(brake * 255.0)` (`u8`)
+  - Left Thumbstick X: `round(steer * 32767.0)` (`i16`)
 
 ---
 
-## 6. Controller Button Remapping & Key Capture Pipeline
+## 6. Controller Button Remapping & Dual-Route Key Capture
 
-### Hybrid Dual-Route Key Capture (`v1.1.0`)
-When rebinding keys inside the application GUI:
-1. **Direct WPF Preview Pipeline**: The main window implements `OnPreviewKeyDown`, capturing keys at the root preview stage via `KeyInterop.VirtualKeyFromKey`. Keystrokes are captured instantaneously without waiting for OS message routing, and marked `e.Handled = true` to prevent focused buttons from interpreting `Space` or `Enter` as clicks.
-2. **Global Hook Fallback**: Keystrokes delivered from outside the focused window are captured by `KeyCapturedForBinding` on the hook thread.
-
-### Rebind Toggle & Cancellation
-Clicking a button currently waiting in `[ PRESS KEY... ]` mode immediately toggles it off, returning it to its existing binding and disarming capture mode.
-
-### Tab Navigation Teardown
-Switching pages via the sidebar automatically calls `CancelCapture()` and sets `IsKeyCaptureActive = false`. Keystrokes are never trapped in capture mode or bound to hidden buttons when navigating between menus.
+- **In-Window Capture (`src/ui.rs`):** Captures `egui::Event::Key` directly when Key Trigger is focused for instantaneous rebinding.
+- **Global Hook Capture (`src/hook.rs`):** Captures keys outside the window as a fallback.
+- **Toggle to Cancel:** Clicking a button currently waiting in `[ PRESS KEY... ]` disarms capture and restores its previous binding.
+- **Tab Navigation Teardown:** Switching sidebar pages cancels any active capture automatically.
+- **Same-Process Focus Feed:** `engine.feed_key_from_ui()` feeds key presses/releases from the focused `egui` window into the same idempotent `apply_mapped_key()` path so Dashboard bars respond even while Key Trigger itself is focused.
 
 ---
 
 ## 7. Profile Architecture & Storage Schema
 
-Configuration is persisted in portable `settings.json` located directly in the application directory.
-
-### Profile Schema & Bidirectional Synchronization
-Each profile independently encapsulates timing, curves, limits, hotkeys, and button mappings:
-```json
-{
-  "Profiles": [
-    {
-      "Id": "60def6c2-e51b-4310-b1a5-8fe14686d3d1",
-      "Name": "Sport / Track",
-      "AttackTimeSeconds": 0.35,
-      "ReleaseTimeSeconds": 0.15,
-      "CurveType": 4,
-      "MinThrottle": 0.0,
-      "MaxThrottle": 1.0,
-      "HotkeyVkCode": 112,
-      "HotkeyName": "F1",
-      "ButtonMappings": [
-        {
-          "ButtonId": "A",
-          "DisplayName": "A Button",
-          "Category": "Face Buttons",
-          "DefaultRole": "Handbrake / Select",
-          "VkCode": 32,
-          "KeyName": "Spacebar"
-        }
-      ]
-    }
-  ],
-  "ActiveProfileId": "60def6c2-e51b-4310-b1a5-8fe14686d3d1"
-}
-```
-
-### Atomic Disk Persistence
-To prevent corrupt settings during unexpected system reboots, `Save()` serializes to a `.tmp` file using `FileStream.Flush(true)` and replaces `settings.json` atomically via `File.Move(..., overwrite: true)`.
+Settings are stored in portable `settings.json` next to `KeyTrigger.exe`, using the exact same PascalCase JSON schema as v1.x:
+- **Automatic Migration:** If a profile has `ButtonMappings: null`, root `ButtonMappings` are migrated into the profile and filled with any missing defaults (written back to both root and profile).
+- **Atomic Save:** Writes to `settings.json.tmp`, calls `sync_all()`, and atomically renames over `settings.json`.
+- **Debounced Writes:** Sliders and curve drags save 400 ms after the last edit; discrete actions and exit save immediately.
+- **Safe Profile Switching:** Releases all outputs, switches bindings, then re-applies any keys still physically held under the new profile's bindings.
 
 ---
 
 ## 8. Process Watcher & Auto-Activation
 
-`GameWatcher.cs` monitors active foreground processes using `GetForegroundWindow` and `GetWindowThreadProcessId` on a 1-second interval:
-- When a recognized racing executable (e.g. `GRIDAutosport_avx.exe`, `ForzaHorizon5.exe`, `acs.exe`) gains focus, Key Trigger automatically activates.
-- When focus leaves the game, Key Trigger pauses or deactivates, returning native keyboard functionality for desktop typing.
+`src/watcher.rs` runs on a 500 ms background thread using a single `CreateToolhelp32Snapshot` per tick:
+- Matches exact names, `_avx` variants (e.g. `GRIDAutosport_avx`), `_dx12` variants, and `_`/`-` prefixes.
+- Switches to the game's linked profile on launch.
+- Automatically pauses/resumes when `PauseWhenUnfocused` is enabled.
 
 ---
 
-## 9. Windows 11 Fluent UI & DWM Interop
+## 9. Native UI, System Tray & RAM Management
 
-Key Trigger utilizes Desktop Window Manager (DWM) composition without GPU overhead:
-- `DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, 1)` activates dark window frames.
-- `DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, DWMSBT_TRANSIENTWINDOW)` activates native Windows 11 Acrylic frosted-glass composition with 0% GPU rendering overhead.
-- `DwmExtendFrameIntoClientArea(hwnd, ref margins)` with `margins = -1` expands the glass area across the entire window canvas.
+- **UI (`src/ui.rs`):** Built with `eframe`/`egui` (`glow` backend), Windows `Segoe UI` typography, custom vector icons (zero missing-glyph boxes), pill toggle switches, and interactive Bézier curve editors.
+- **System Tray (`src/tray.rs`):** Native Win32 `Shell_NotifyIconW` icon with left-click restore and right-click menu (**Open Key Trigger**, **Enable/Disable Engine (F8)**, **Quit**). Restore calls `ShowWindow` / `SetForegroundWindow` directly; Quit posts `WM_CLOSE`.
+- **RAM Optimization:** Uses ~103 MB open (down from ~205 MB in WPF) and **0% idle CPU**. When minimized or hidden to tray, a delayed `SetProcessWorkingSetSize` trim runs 400 ms after the final frame swap to release idle OpenGL/UI pages.
 
 ---
 
 ## 10. EGO Engine & Exclusive Device Compatibility (GRID Autosport)
 
-Codemasters EGO Engine games (GRID series, F1 series, Dirt series) employ strict single-device control models:
-1. **Device Priority**: While a Keyboard preset is selected in `Options > Controls`, EGO games discard all XInput controller packets entirely. Users must select the **Xbox 360 Controller** preset in the game's control settings.
-2. **Hook Displacement**: EGO engine binaries install their own `WH_KEYBOARD_LL` hook upon activation. Key Trigger's foreground-shift re-hooking ensures our hook stays ahead of the game's hook, preventing `WASD` leakage.
+Codemasters EGO Engine games (GRID, F1, DiRT) drive with a single selected input device at a time:
+1. Select the **Xbox 360 Controller** preset in `Options > Controls` (otherwise the game ignores the virtual pad completely).
+2. Key Trigger's foreground-triggered hook rotation ensures our `WH_KEYBOARD_LL` hook stays ahead of the game's hook so `W/A/S/D` never leak.
 
 ---
 
-## 11. Build, Packaging & Distribution Pipeline
+## 11. Build, Test & Distribution Pipeline
 
-### Compilation Commands
-```bash
-# Debug build
-dotnet build KeyTrigger.csproj
+### Prerequisites
+- Windows 10 / 11 (64-bit)
+- [Rust toolchain](https://rustup.rs/) (MSVC target)
+- [ViGEmBus Driver](https://github.com/nefarius/ViGEmBus/releases/latest)
 
-# Release compilation
-dotnet build KeyTrigger.csproj -c Release
+### Commands
+```powershell
+# Run unit tests (debug profile builds asInvoker so tests run without UAC)
+cargo test
+
+# Build optimized standalone release binary (~4.1 MB, requireAdministrator manifest)
+cargo build --release
 ```
 
-### Lightweight Distribution Binaries (`v1.1.0`)
-Key Trigger is packaged in two lightweight formats:
-1. **Portable Release Folder** (~1.1 MB total / ~578 KB zipped):
-   ```bash
-   dotnet publish -c Release -o ./bin/Publish
-   ```
-2. **Single-File Lightweight Executable** (~1.05 MB single `.exe` file):
-   ```bash
-   dotnet publish -c Release -r win-x64 --no-self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o ./bin/Publish-SingleFile
-   ```
+Output binary: `target/release/KeyTrigger.exe`
+
+### Diagnostics
+Run `KeyTrigger.exe --diag` to write `keytrigger-diag-*.log` next to the executable with focus changes, hook health, Raw Input backstop catches, and Win32 error codes.

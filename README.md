@@ -8,6 +8,8 @@
 
 A smooth, progressive controller emulator designed specifically for racing and driving games.
 
+**[Website](https://anirbanbiswasgamer.github.io/Key-Trigger/)** · **[Download v2.0.0](https://github.com/AnirbanBiswasGamer/Key-Trigger/releases/latest)** · **[Technical Wiki](https://github.com/AnirbanBiswasGamer/Key-Trigger/wiki)**
+
 ---
 
 </div>
@@ -70,27 +72,37 @@ In most racing games, pressing a keyboard key is either **0% or 100%**. That cau
 
 ---
 
+## Build from Source
+
+Requires Windows 10/11 (64-bit) and the [Rust toolchain](https://rustup.rs/) (MSVC target):
+
+```powershell
+# Run unit tests
+cargo test
+
+# Build standalone release binary (~4.1 MB, no .NET runtime required)
+cargo build --release
+```
+
+> The legacy C# (.NET 8 WPF) v1.1.0 source is archived under [`deprecated/`](deprecated/).
+
+---
+
 ## Technical Documentation
 
-For in-depth architecture diagrams, 1000Hz engine mechanics, response curve mathematical formulas, Win32 hook filtering, and developer guides, visit our [Technical Wiki](https://github.com/AnirbanBiswasGamer/Key-Trigger/wiki) or read the local copy in [docs/WIKI.md](docs/WIKI.md).
+For in-depth architecture diagrams, 1000 Hz engine mechanics, response curve formulas, Win32 hook filtering, and developer guides, visit our [Technical Wiki](https://github.com/AnirbanBiswasGamer/Key-Trigger/wiki) or read the local copy in [docs/WIKI.md](docs/WIKI.md).
 
 ---
 
 ## Dependencies & Attribution
 
-Key Trigger is made possible thanks to the following open-source projects and technologies:
+Key Trigger is made possible thanks to the following open-source projects:
 
-- **ViGEmBus** — Virtual Gamepad Emulation Bus driver by Benjamin Höglinger-Stelzer ([Nefarius](https://github.com/nefarius)).  
-  Repository: [https://github.com/nefarius/ViGEmBus](https://github.com/nefarius/ViGEmBus)  
-  ViGEmBus provides the Windows kernel-mode driver framework enabling high-performance Xbox 360 controller emulation.
-
-- **Nefarius.ViGEm.Client** — Official .NET client library for the ViGEmBus driver by Benjamin Höglinger-Stelzer ([Nefarius](https://github.com/nefarius)).  
-  Repository: [https://github.com/nefarius/ViGEm.NET](https://github.com/nefarius/ViGEm.NET)  
-  Provides the C# API bindings for virtual gamepad management and state feeds.
-
-- **Microsoft .NET 8 / WPF** — Modern Windows desktop application framework powering the user interface and high-precision input dispatch.
-
-Special thanks to Benjamin Höglinger-Stelzer (Nefarius) and the open-source community for developing the virtual controller emulation infrastructure.
+- **ViGEmBus** — Virtual Gamepad Emulation Bus kernel driver by Benjamin Höglinger-Stelzer ([Nefarius](https://github.com/nefarius/ViGEmBus)).
+- **vigem-client** — Rust client library for ViGEmBus.
+- **egui / eframe** — Immediate-mode native Rust GUI framework.
+- **windows-sys** — Official Microsoft Win32 bindings for Rust.
+- **serde / serde_json** — Configuration serialization (compatible with v1.x `settings.json`).
 
 ---
 
