@@ -96,13 +96,22 @@ For in-depth architecture diagrams, 1000 Hz engine mechanics, response curve for
 
 ## Dependencies & Attribution
 
-Key Trigger is made possible thanks to the following open-source projects:
+Key Trigger is built on the work of the open-source community. All credit for these libraries, drivers, and tools belongs to their respective authors and contributors:
 
-- **ViGEmBus** — Virtual Gamepad Emulation Bus kernel driver by Benjamin Höglinger-Stelzer ([Nefarius](https://github.com/nefarius/ViGEmBus)).
-- **vigem-client** — Rust client library for ViGEmBus.
-- **egui / eframe** — Immediate-mode native Rust GUI framework.
-- **windows-sys** — Official Microsoft Win32 bindings for Rust.
-- **serde / serde_json** — Configuration serialization (compatible with v1.x `settings.json`).
+| Dependency | Author / Maintainer | Purpose | License |
+| :--- | :--- | :--- | :--- |
+| **[ViGEmBus](https://github.com/nefarius/ViGEmBus)** | Benjamin Höglinger-Stelzer ([Nefarius](https://github.com/nefarius)) | Windows kernel-mode virtual Xbox 360 controller driver (external runtime dependency) | BSD-3-Clause |
+| **[vigem-client](https://github.com/CasualX/vigem-client-rs)** | Casper ([CasualX](https://github.com/CasualX)) | Rust client bindings for ViGEmBus | MIT |
+| **[egui / eframe](https://github.com/emilk/egui)** | Emil Ernerfeldt ([emilk](https://github.com/emilk)) & contributors | Immediate-mode native Rust GUI framework | MIT / Apache-2.0 |
+| **[windows-sys](https://github.com/microsoft/windows-rs)** | Microsoft & contributors | Win32 API bindings (hooks, Raw Input, timers, tray, process watcher) | MIT / Apache-2.0 |
+| **[serde](https://github.com/serde-rs/serde) & [serde_json](https://github.com/serde-rs/json)** | Erick Tryzelaar, David Tolnay ([dtolnay](https://github.com/dtolnay)) & contributors | Serialization for `settings.json` profiles and keybindings | MIT / Apache-2.0 |
+| **[image](https://github.com/image-rs/image)** | [image-rs](https://github.com/image-rs) contributors | PNG decoding for the embedded app icon and header logo | MIT / Apache-2.0 |
+| **[rfd](https://github.com/PolyMeilex/rfd)** | [PolyMeilex](https://github.com/PolyMeilex) & contributors | Native Windows file picker for Auto-Detect | MIT |
+| **[uuid](https://github.com/uuid-rs/uuid)** | [uuid-rs](https://github.com/uuid-rs) contributors | Unique IDs for profiles and game entries | MIT / Apache-2.0 |
+| **[chrono](https://github.com/chronotope/chrono)** | [chronotope](https://github.com/chronotope) contributors | Timestamps for optional `--diag` diagnostic logs | MIT / Apache-2.0 |
+| **[winresource](https://github.com/mxre/winres)** | [mxre](https://github.com/mxre) & contributors | Embedding Windows icon, version metadata, and UAC manifest | MIT |
+
+The archived C# v1.1.0 implementation in [`deprecated/`](deprecated/) also uses **[Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET)** by Benjamin Höglinger-Stelzer (Nefarius) and **Microsoft .NET 8 / WPF**.
 
 ---
 
@@ -114,6 +123,6 @@ You are free to use, study, fork, and contribute improvements to this project. A
 
 ---
 
-## Disclaimer
+## AI Assistance Disclosure
 
-This application was vibecoded.
+This project was developed with the assistance of AI coding tools under human direction, testing, and review. All design goals, feature decisions, real-world game testing, bug reports, and final approval of changes were handled by the project maintainer. Third-party open-source dependencies are credited individually above, and contributions, code reviews, and improvements from human developers are warmly welcome under the GPLv3 license.
